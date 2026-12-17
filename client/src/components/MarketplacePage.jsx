@@ -64,8 +64,10 @@ export default function MarketplacePage({ user, onBorrowSuccess, onGoToList }) {
       );
       await fetchResources(q, category, availableOnly);
       if (onBorrowSuccess) await onBorrowSuccess();
+      return true;
     } catch (err) {
       setError(err.response?.data?.error || "Could not borrow item");
+      return false;
     } finally {
       setBorrowingId(null);
     }
@@ -288,14 +290,16 @@ export default function MarketplacePage({ user, onBorrowSuccess, onGoToList }) {
                   </div>
                 </div>
 
+                {error && <div className="error-box" style={{ marginBottom: 0 }}>{error}</div>}
+
                 <button
                   type="button"
                   className="btn"
                   style={{ padding: "12px 18px", fontSize: "1rem" }}
                   disabled={disabled}
                   onClick={async () => {
-                    await handleBorrow(item._id);
-                    setSelectedItem(null);
+                    const ok = await handleBorrow(item._id);
+                    if (ok) setSelectedItem(null);
                   }}
                 >
                   {borrowingId === item._id

@@ -170,18 +170,20 @@ export default function ActivityPage({ onUserUpdate }) {
                           Confirm Item Received
                         </button>
                       )}
-                      <button
-                        type="button"
-                        className="btn btn-danger"
-                        onClick={() =>
-                          runAction(
-                            () => api.post(`/borrow/${rec._id}/cancel`),
-                            "Borrow cancelled and stock restored."
-                          )
-                        }
-                      >
-                        Cancel
-                      </button>
+                      {!rec.lenderCashConfirmed && (
+                        <button
+                          type="button"
+                          className="btn btn-danger"
+                          onClick={() =>
+                            runAction(
+                              () => api.post(`/borrow/${rec._id}/cancel`),
+                              "Borrow cancelled and stock restored."
+                            )
+                          }
+                        >
+                          Cancel
+                        </button>
+                      )}
                     </div>
                   </div>
                 )}
@@ -296,18 +298,20 @@ export default function ActivityPage({ onUserUpdate }) {
                             </button>
                           </>
                         )}
-                        <button
-                          type="button"
-                          className="btn btn-danger"
-                          onClick={() =>
-                            runAction(
-                              () => api.post(`/borrow/${rec._id}/cancel`),
-                              "Borrow cancelled."
-                            )
-                          }
-                        >
-                          Cancel
-                        </button>
+                        {!rec.lenderCashConfirmed && (
+                          <button
+                            type="button"
+                            className="btn btn-danger"
+                            onClick={() =>
+                              runAction(
+                                () => api.post(`/borrow/${rec._id}/cancel`),
+                                "Borrow cancelled."
+                              )
+                            }
+                          >
+                            Cancel
+                          </button>
+                        )}
                       </div>
                     </div>
                   )}

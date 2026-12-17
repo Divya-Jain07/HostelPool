@@ -115,14 +115,18 @@ router.post("/:borrowId/cancel", async (req, res) => {
       return res.status(403).json({ error: "Not authorized to cancel this borrow" });
     }
 
+    if (existing.lenderCashConfirmed) {
+      return res.status(400).json({ error: "Cannot cancel after cash deposit is confirmed" });
+    }
+
     const cancelled = await BorrowRecord.findOneAndUpdate(
-      { _id: existing._id, status: "pending_handover" },
+      { _id: existing._id, status: "pending_handover", lenderCashConfirmed: false },
       { status: "cancelled", depositStatus: "cancelled" },
       { new: true }
     );
 
     if (!cancelled) {
-      return res.status(400).json({ error: "Only pending_handover borrows can be cancelled" });
+      return res.status(400).json({ error: "Only pending_handover borrows before cash confirmation can be cancelled" });
     }
 
     await Resource.findByIdAndUpdate(existing.resourceId, { $inc: { availableCount: 1 } });
@@ -287,7 +291,9 @@ router.post("/:borrowId/return", async (req, res) => {
       return res.status(400).json({ error: "Return already processed" });
     }
 
-    await Resource.findByIdAndUpdate(existing.resourceId, { $inc: { availableCount: 1 } });
+    if (effectiveCondition === "good") {
+      await Resource.findByIdAndUpdate(existing.resourceId, { $inc: { availableCount: 1 } });
+    }
 
     const borrower = await User.findById(existing.borrowerId);
     if (borrower) {
